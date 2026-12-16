@@ -1,0 +1,11 @@
+id,objective,cis,csf,iso,sp800_53,evidence,remaining_question
+IAM-01,Administrative MFA,6.5,PR.AA-03,A.8.5,IA-2(1),Privileged sign-in sample and policy,Which accounts bypass the policy?
+IAM-02,Access revocation,6.2,PR.AA-05,A.5.18,AC-2,Exit records matched to removal times,Are downstream systems included?
+IAM-03,Role governance,6.8,PR.AA-05,A.5.15,AC-3,Role catalog and assignment approvals,Are incompatible roles reviewed?
+INV-01,Asset inventory,1.1,ID.AM-01,A.5.9,CM-8,Inventory reconciled with discovery,Are short-lived assets included?
+INV-02,Software inventory,2.1,ID.AM-02,A.5.9,CM-8,Installed software export,Are unmanaged endpoints covered?
+LOG-01,Audit log collection,8.2,PR.PS-04,A.8.15,AU-12,Event samples and ingestion counts,How are silent sources identified?
+REC-01,Backup automation,11.2,PR.DS-11,A.8.13,CP-9,Backup schedules and results,How are failed copies handled?
+REC-02,Recovery exercises,11.5,PR.DS-11,A.8.13,CP-10,Timed recovery exercise,Was data integrity verified?
+APP-01,Code security checks,16.12,PR.PS-06,A.8.29,SA-11,Review logs and retest evidence,Which release paths bypass the gate?
+CFG-01,Secure baselines,4.1,PR.PS-01,A.8.9,CM-2,Versioned configuration and drift report,Who accepts deviations?
