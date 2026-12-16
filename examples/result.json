@@ -1,0 +1,74 @@
+{
+  "project": "Compliance as Code",
+  "input_sha256": "80d8546a687bd8c47c16674c413d59b5eba224b0934f2a9f334dfaec6c95e663",
+  "decisions": [
+    {
+      "status": "clear",
+      "subject": "IAM-01 · Administrative MFA",
+      "evidence": "Assertion met",
+      "action": "Which accounts bypass the policy?",
+      "owner": "Identity",
+      "metrics": {
+        "age_days": 9,
+        "cis": "6.5",
+        "nist": "PR.AA-03",
+        "iso": "A.8.5",
+        "sp800_53": "IA-2(1)",
+        "source": "MFA-14",
+        "expected": true,
+        "observed": true
+      }
+    },
+    {
+      "status": "review",
+      "subject": "REC-02 · Recovery exercises",
+      "evidence": "Stale or future evidence",
+      "action": "Was data integrity verified?",
+      "owner": "Continuity",
+      "metrics": {
+        "age_days": 180,
+        "cis": "11.5",
+        "nist": "PR.DS-11",
+        "iso": "A.8.13",
+        "sp800_53": "CP-10",
+        "source": "Drill-03",
+        "expected": true,
+        "observed": true
+      }
+    },
+    {
+      "status": "hold",
+      "subject": "LOG-01 · Audit log collection",
+      "evidence": "Assertion failed",
+      "action": "How are silent sources identified?",
+      "owner": "SOC",
+      "metrics": {
+        "age_days": 2,
+        "cis": "8.2",
+        "nist": "PR.PS-04",
+        "iso": "A.8.15",
+        "sp800_53": "AU-12",
+        "source": "Logs-4",
+        "expected": 95,
+        "observed": 87
+      }
+    },
+    {
+      "status": "review",
+      "subject": "CFG-01 · Secure baselines",
+      "evidence": "Missing evidence",
+      "action": "Who accepts deviations?",
+      "owner": "Platform",
+      "metrics": {
+        "age_days": null,
+        "cis": "4.1",
+        "nist": "PR.PS-01",
+        "iso": "A.8.9",
+        "sp800_53": "CM-2",
+        "source": null,
+        "expected": true,
+        "observed": null
+      }
+    }
+  ]
+}
