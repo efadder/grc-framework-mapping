@@ -36,4 +36,4 @@ For IAM-01, request an assignment inventory, enforcement configuration and a sam
 Independent educational work. No endorsement, certification or one-to-one equivalence is implied.
 
 ---
-[João Melo](https://github.com/efadder) · [Security portfolio](https://github.com/efadder#projects)
+[João Melo](https://github.com/efadder) · [Security portfolio](https://github.com/efadder/security-architecture-library/blob/main/PORTFOLIO.md)
