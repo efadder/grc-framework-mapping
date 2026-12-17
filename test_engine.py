@@ -24,3 +24,23 @@ class Decisions(unittest.TestCase):
         d = example()
         d["evidence"]["IAM-01"]["collected"] = "2027-01-01"
         self.assertEqual(evaluate(d)[0]["status"], "review")
+
+    def test_explicit_expiry_overrides_age(self):
+        d = example()
+        proof = d["evidence"]["IAM-01"]
+        proof["expires"] = d["as_of"]
+        row = evaluate(d)[0]
+        self.assertEqual((row["status"], row["evidence"]), ("review", "Evidence expired"))
+        proof["expires"] = "2026-07-01"
+        self.assertEqual(evaluate(d)[0]["status"], "clear")
+
+    def test_blank_reference(self):
+        d = example()
+        d["evidence"]["IAM-01"]["reference"] = " "
+        self.assertEqual(evaluate(d)[0]["status"], "review")
+
+    def test_bad_operator_even_without_evidence(self):
+        d = example()
+        d["rules"][-1]["operator"] = "unsupported"
+        with self.assertRaises(ValueError):
+            evaluate(d)

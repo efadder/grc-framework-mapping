@@ -9,6 +9,8 @@ def evaluate(data):
     today = date.fromisoformat(data["as_of"])
     with Path(__file__).with_name("mapping.csv").open(encoding="utf8") as f:
         mapping = {r["id"]: r for r in csv.DictReader(f)}
+    if not isinstance(data["scope"], str) or not data["scope"].strip():
+        raise ValueError("Missing assessment scope")
     seen, rows = set(), []
     for rule in data["rules"]:
         key = rule["control"]
@@ -18,26 +20,34 @@ def evaluate(data):
         age_limit = rule["max_days"]
         if type(age_limit) is not int or age_limit < 0:
             raise ValueError("Bad maximum age")
+        if (rule["operator"] not in ("equals", "minimum")
+                or (rule["operator"] == "minimum" and type(rule["expected"]) not in (int, float))
+                or rule["expected"] is None):
+            raise ValueError("Unsupported assertion")
         entry = data["evidence"].get(key)
         state, why, age = "review", "Missing evidence", None
-        if entry and entry.get("reference") and entry.get("scope") == data["scope"]:
+        reference = (entry or {}).get("reference")
+        if entry and entry.get("scope") != data["scope"]:
+            why = "Evidence outside assessment scope"
+        elif isinstance(reference, str) and reference.strip():
             age = (today - date.fromisoformat(entry["collected"])).days
             if not 0 <= age <= age_limit:
                 why = "Stale or future evidence"
+            elif "expires" in entry and date.fromisoformat(entry["expires"]) <= today:
+                why = "Evidence expired"
             elif type(entry.get("value")) is not type(rule["expected"]):
                 why = "Evidence type mismatch"
             elif rule["operator"] == "equals":
                 state = "clear" if entry["value"] == rule["expected"] else "hold"
-            elif rule["operator"] == "minimum" and type(rule["expected"]) in (int, float):
-                state = "clear" if entry["value"] >= rule["expected"] else "hold"
             else:
-                raise ValueError("Unsupported assertion")
+                state = "clear" if entry["value"] >= rule["expected"] else "hold"
             if state != "review":
                 why = "Assertion met" if state == "clear" else "Assertion failed"
         refs = mapping[key]
+        extra = {"expires": entry["expires"]} if entry and "expires" in entry else {}
         rows.append(decision(state, key + " · " + refs["objective"], why,
                              refs["remaining_question"], rule["owner"], age_days=age,
                              cis=refs["cis"], nist=refs["csf"], iso=refs["iso"], sp800_53=refs["sp800_53"],
                              source=(entry or {}).get("reference"), expected=rule["expected"],
-                             observed=(entry or {}).get("value")))
+                             observed=(entry or {}).get("value"), **extra))
     return rows
