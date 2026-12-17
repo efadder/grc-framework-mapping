@@ -44,3 +44,14 @@ class Decisions(unittest.TestCase):
         d["rules"][-1]["operator"] = "unsupported"
         with self.assertRaises(ValueError):
             evaluate(d)
+
+    def test_logging_cannot_exceed_population(self):
+        d = example()
+        d["evidence"]["LOG-01"]["value"] = 101
+        self.assertEqual(evaluate(d)[2]["status"], "review")
+
+    def test_unattributed_rule_rejected(self):
+        d = example()
+        d["rules"][0]["owner"] = " "
+        with self.assertRaises(ValueError):
+            evaluate(d)

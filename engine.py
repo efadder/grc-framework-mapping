@@ -8,7 +8,11 @@ from report import decision
 def evaluate(data):
     today = date.fromisoformat(data["as_of"])
     with Path(__file__).with_name("mapping.csv").open(encoding="utf8") as f:
-        mapping = {r["id"]: r for r in csv.DictReader(f)}
+        mapping = {}
+        for record in csv.DictReader(f):
+            if not record["id"].strip() or record["id"] in mapping:
+                raise ValueError("Missing or duplicate mapping ID")
+            mapping[record["id"]] = record
     if not isinstance(data["scope"], str) or not data["scope"].strip():
         raise ValueError("Missing assessment scope")
     seen, rows = set(), []
@@ -16,6 +20,11 @@ def evaluate(data):
         key = rule["control"]
         if key in seen or key not in mapping:
             raise ValueError("Duplicate or unknown objective")
+        if not isinstance(rule["owner"], str) or not rule["owner"].strip():
+            raise ValueError("Missing control owner")
+        if key == "LOG-01" and (type(rule["expected"]) not in (int, float)
+                                or not 0 <= rule["expected"] <= 100):
+            raise ValueError("Logging target must be a percentage")
         seen.add(key)
         age_limit = rule["max_days"]
         if type(age_limit) is not int or age_limit < 0:
@@ -37,6 +46,8 @@ def evaluate(data):
                 why = "Evidence expired"
             elif type(entry.get("value")) is not type(rule["expected"]):
                 why = "Evidence type mismatch"
+            elif key == "LOG-01" and not 0 <= entry["value"] <= 100:
+                why = "Invalid coverage percentage"
             elif rule["operator"] == "equals":
                 state = "clear" if entry["value"] == rule["expected"] else "hold"
             else:

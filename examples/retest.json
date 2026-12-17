@@ -1,0 +1,54 @@
+{
+  "as_of": "2026-06-30",
+  "scope": "pilot",
+  "rules": [
+    {
+      "control": "IAM-01",
+      "max_days": 30,
+      "operator": "equals",
+      "expected": true,
+      "owner": "Identity"
+    },
+    {
+      "control": "REC-02",
+      "max_days": 30,
+      "operator": "equals",
+      "expected": true,
+      "owner": "Continuity"
+    },
+    {
+      "control": "LOG-01",
+      "max_days": 30,
+      "operator": "minimum",
+      "expected": 95,
+      "owner": "SOC"
+    },
+    {
+      "control": "CFG-01",
+      "max_days": 30,
+      "operator": "equals",
+      "expected": true,
+      "owner": "Platform"
+    }
+  ],
+  "evidence": {
+    "IAM-01": {
+      "value": true,
+      "scope": "pilot",
+      "reference": "MFA-14",
+      "collected": "2026-06-21"
+    },
+    "REC-02": {
+      "value": true,
+      "scope": "pilot",
+      "reference": "Drill-04",
+      "collected": "2026-06-29"
+    },
+    "LOG-01": {
+      "value": 96,
+      "scope": "pilot",
+      "reference": "Logs-5",
+      "collected": "2026-06-29"
+    }
+  }
+}

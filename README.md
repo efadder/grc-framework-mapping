@@ -6,6 +6,42 @@
 
 Evaluate a versionable JSON policy pack against four fictional control assertions. Join results to a ten-objective crosswalk for CIS Controls, NIST CSF, ISO/IEC 27001 and SP 800-53. Age, type and scope are evaluated separately from control performance.
 
+[Guia em português](GUIA.md) · [Before](examples/input.json) · [Retest](examples/retest.json) · [Measurement code](impact.py)
+
+## Impact and retest
+
+Fresh recovery evidence and a fictional logging measurement of 96% meet the example thresholds. Configuration evidence is still missing, leaving one objective under review.
+
+| Measure | Before | Retest |
+|---|---|---|
+| Assertions satisfied | 1 | 3 |
+| Failed assertions | 1 | 0 |
+| Assertions awaiting evidence | 2 | 1 |
+
+**Decision rule.** Separate measured failures from missing evidence. Preserve the same scope, criteria and population across both assessments.
+
+Run the following from the repository root with Python 3.11 or later. The core demo uses the standard library and synthetic inputs. No sign-in or package installation is needed.
+
+```sh
+python run.py --check
+python retest.py
+python -m unittest discover -v
+```
+
+Open `local/retest/index.html` to inspect the differences, owners and next actions. The accompanying `comparison.json` contains both input hashes, the measures, the changed records and the complete second evaluation. Hold and review outcomes can be expected in a successful test.
+
+### Repeat with your own scenario
+
+Supply a dated assessment, explicit scope, owners, controls from mapping.csv and evidence by control ID. LOG-01 uses percentages from 0 to 100. Numeric types must match the rule.
+
+Copy both samples to a private working directory. Retain the same identifiers and scope, change one assumption and run the command below from this repository. The paths are examples for files in the ignored `local/` directory.
+
+```sh
+python retest.py --before local/before.json --after local/after.json --out local/review
+```
+
+Keep the same assessment scope and ordered rules. Rows match by exact decision subject. A renamed or missing subject requires reconciliation. A changed status alone cannot establish remediation. The command exits 0 after generating a comparison or 2 on an input or execution error. Only consume output from a successful run. Files are replaced individually, so an interrupted run may leave different generations in the folder.
+
 ## Decision experiment
 
 **Can recent evidence already be invalid?** An MFA record collected nine days ago meets the 30-day age rule. A shorter validity period, a different scope or an empty source still requires review.
@@ -19,14 +55,10 @@ Evaluate a versionable JSON policy pack against four fictional control assertion
 
 Run [experiment.py](experiment.py) to reproduce the table using only the included sample. The [contract tests](test_contract.py) compare its output with this page.
 
-## Try it offline
-
-Download or clone this repository. From the repository root, run the following with Python 3.11+ using only the standard library. The sample is fictional. No credentials or cloud account are needed.
+## Inspect a single run
 
 ```sh
-python run.py --check
 python experiment.py
-python -m unittest discover -v
 python run.py
 ```
 
@@ -51,7 +83,7 @@ The optional expires date is exclusive. A record must also satisfy max_days. Inv
 
 The minimum logging percentage and freshness windows are local examples. No standard mandates the sample values. Records are supplied attestations. Review the source artifacts and population separately. Mapping is partial and a passing assertion is not certification.
 
-Pass a local JSON file as the first argument to substitute a snapshot. Keep private inputs outside Git. Output files are overwritten in `local/` unless you specify `--out DIR`. The SHA-256 identifies input bytes, without authenticating their origin. Treat exported HTML and JSON as sensitive whenever the source is sensitive. Only consume fresh results from a completed run.
+The input limit is 16 MiB per JSON file. Pass a local JSON file as the first argument to substitute a snapshot. Keep private inputs outside Git. Output files are overwritten in `local/` unless you specify `--out DIR`. The SHA-256 identifies input bytes, without authenticating their origin. Treat exported HTML and JSON as sensitive whenever the source is sensitive. Only consume fresh results from a completed run.
 
 `--require-clear` returns 1 if any decision needs review or a hold. Invalid input, a reference mismatch or an I/O error returns 2. A clear decision applies only to the named check. This repository ships no scheduled jobs.
 
